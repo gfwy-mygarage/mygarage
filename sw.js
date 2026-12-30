@@ -1,6 +1,6 @@
 // MyGarage service worker: keeps the app working offline.
 // Change CACHE whenever you publish new files, so phones pick up the update.
-const CACHE = 'mygarage-1.0.2';
+const CACHE = 'mygarage-1.0.3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest',
   'fonts/inter.woff2', 'fonts/poppins-600.woff2', 'fonts/poppins-700.woff2', 'fonts/poppins-800.woff2',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];

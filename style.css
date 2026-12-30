@@ -96,7 +96,8 @@ textarea{min-height:92px;resize:vertical}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 8px);z-index:5}
 nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mu);min-height:44px;justify-content:center}
 nav a[aria-current=page]{color:var(--ac)}
-nav .fab{margin-top:-30px}
+nav button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px Inter,sans-serif;color:var(--mu);min-height:44px}
+nav .fab{margin-top:-34px;justify-content:flex-start}
 nav .fab span{width:60px;height:60px;border-radius:30px;background:var(--ac);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(23,20,15,.25)}
 /* form sheet */
 .scrim{position:fixed;inset:0;background:rgba(10,8,6,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
@@ -137,3 +138,9 @@ nav .fab span{width:60px;height:60px;border-radius:30px;background:var(--ac);col
 .rcview .btn{align-self:flex-end;flex:none}
 .rcscroll{flex:1;min-height:0;width:100%;overflow:auto;text-align:center}
 .rcscroll img{width:100%;max-width:900px;height:auto}
+
+/* add entry chooser */
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.way{display:grid;justify-items:center;align-content:center;gap:8px;min-height:104px;padding:12px 6px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;cursor:pointer}
+.way svg{width:28px;height:28px;color:var(--ac)}
+.alt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;border-top:1px solid var(--line);margin-top:24px;padding-top:6px}.alt .link{min-height:44px}

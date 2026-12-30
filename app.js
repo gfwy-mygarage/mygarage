@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const CFG = Object.assign({feedbackUrl: '', nudgeAfterDays: 14, nudgeAfterEntries: 10}, window.MYGARAGE_CONFIG || {});
 const TYPES = ['Service', 'Repair', 'Tyres', 'Mod', 'Fuel', 'Road tax', 'Insurance', 'Mileage update', 'Other'];
 const NO_ITEMS = ['Fuel', 'Road tax', 'Insurance', 'Mileage update'];
@@ -467,6 +467,21 @@ function renderDone() {
   $('f-donewrap').hidden = !c || !c.schedD.length || NO_ITEMS.includes(t);
   $('f-done').innerHTML = c ? c.schedD.map(s => `<button type="button" class="chip" data-done="${esc(s.id)}" aria-pressed="${fDone.has(s.id)}">${esc(s.item)}</button>`).join('') : '';
 }
+// First step of adding: pick photo, voice, odometer or the full form.
+let aCar;
+function openAdd(car) {
+  if (!cars().length) { toast('Add a vehicle first.'); return; }
+  aCar = car && carById(car) ? car : undefined;
+  $('ascrim').hidden = false; setTimeout(() => { const b = document.querySelector('#ascrim .way'); if (b) b.focus(); }, 50);
+}
+const closeA = () => { $('ascrim').hidden = true; };
+function chooseWay(w) {
+  if (w === 'photo') { $('afile').click(); return; }
+  closeA();
+  if (w === 'voice') { UI.vcar = aCar; location.hash = 'voice'; }
+  else if (w === 'odo') { openForm(null, {car: aCar, type: 'Mileage update', notes: 'Odometer reading'}); setTimeout(() => $('f-km').focus(), 80); }
+  else openForm(null, {car: aCar});
+}
 function openForm(e, preset) {
   const cs = cars();
   if (!cs.length) { toast('Add a vehicle first.'); return; }
@@ -489,6 +504,7 @@ function openForm(e, preset) {
   $('f-del').hidden = !e;
   $('f-msg').textContent = ''; $('f-msg').className = 'msg';
   $('scrim').hidden = false;
+  $('form').scrollTop = 0;
   setTimeout(() => $('f-type').focus(), 50);
 }
 function closeForm() {
@@ -748,7 +764,8 @@ document.addEventListener('click', async ev => {
   if (d.rcrm) { fPhotos = fPhotos.filter(id => id !== d.rcrm); renderRcs(); return; }
   if (d.done) { fDone.has(d.done) ? fDone.delete(d.done) : fDone.add(d.done); el.setAttribute('aria-pressed', fDone.has(d.done)); return; }
   if ('srm' in d) { el.closest('.srow').remove(); return; }
-  if ('add' in d) { openForm(null, {car: d.add || undefined}); return; }
+  if ('add' in d) { openAdd(d.add || (route().startsWith('car-') ? route().slice(4) : '')); return; }
+  if (d.way) { chooseWay(d.way); return; }
   if (d.odo) { openForm(null, {car: d.odo, type: 'Mileage update', notes: 'Odometer reading'}); setTimeout(() => $('f-km').focus(), 80); return; }
   if (d.edit) { const e = cars().flatMap(c => c.log).find(x => x.id === d.edit); if (e) openForm(e); return; }
   if (d.fcar) { UI.car = d.fcar; UI.more = 0; render(); return; }
@@ -783,7 +800,7 @@ document.addEventListener('click', async ev => {
     case 'parse': {
       const t = $('vt').value.trim();
       if (!t) { toast('Say or type what happened first.'); return; }
-      openForm(null, parseSpeech(t)); return;
+      const sp = parseSpeech(t); if (!sp.car) sp.car = UI.vcar; openForm(null, sp); return;
     }
   }
 });
@@ -800,8 +817,15 @@ $('f-car').addEventListener('change', () => { fDone = new Set(); renderDone(); }
 $('f-type').addEventListener('change', renderDone);
 $('rv-close').addEventListener('click', closeRview);
 $('f-addrc').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('f-file').click(); } });
-$('f-file').addEventListener('change', async ev => {
-  const fs = [...ev.target.files], ses = fSession; ev.target.value = ''; if (!fs.length) return;
+$('f-file').addEventListener('change', ev => { const fs = [...ev.target.files]; ev.target.value = ''; addReceipts(fs); });
+$('afile').addEventListener('change', ev => {
+  const fs = [...ev.target.files]; ev.target.value = ''; if (!fs.length) return;
+  closeA(); openForm(null, {car: aCar}); addReceipts(fs);
+});
+$('a-close').addEventListener('click', closeA);
+$('ascrim').addEventListener('click', ev => { if (ev.target.id === 'ascrim') closeA(); });
+async function addReceipts(fs) {
+  const ses = fSession; if (!fs.length) return;
   const msg = (t, e) => { $('f-msg').textContent = t; $('f-msg').className = 'msg' + (e ? ' e' : ''); };
   msg('Preparing photo…'); $('f-save').disabled = true;
   let err = null;
@@ -814,7 +838,7 @@ $('f-file').addEventListener('change', async ev => {
     if (ses !== fSession) return;
   }
   msg(err ? photoErr(err) : 'Receipt photo ready. Save to keep it.', err); $('f-save').disabled = false;
-});
+}
 $('form').addEventListener('submit', save);
 $('f-close').addEventListener('click', closeForm);
 $('f-cancel').addEventListener('click', closeForm);
@@ -856,7 +880,7 @@ $('s-reset').addEventListener('click', () => { if (confirm('Replace this schedul
 $('sscrim').addEventListener('click', ev => { if (ev.target.id === 'sscrim') closeS(); });
 addEventListener('keydown', ev => {
   if (ev.key !== 'Escape') return;
-  if (!$('rview').hidden) closeRview(); else if (!$('scrim').hidden) closeForm(); else if (!$('vscrim').hidden) closeV(); else if (!$('sscrim').hidden) closeS();
+  if (!$('rview').hidden) closeRview(); else if (!$('ascrim').hidden) closeA(); else if (!$('scrim').hidden) closeForm(); else if (!$('vscrim').hidden) closeV(); else if (!$('sscrim').hidden) closeS();
 });
 addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvt = ev; if (route() === 'me') render(); });
 addEventListener('appinstalled', () => { installEvt = null; toast('MyGarage installed'); });
