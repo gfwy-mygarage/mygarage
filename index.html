@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MyGarage</title>
+<meta name="description" content="A car logbook that works offline. Track services, repairs, fuel and spending for every vehicle in the family.">
+<meta name="theme-color" content="#B23F14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MyGarage">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="view"><p class="mu">Loading MyGarage…</p></main>
+
+<nav aria-label="Main">
+  <a href="#garage" data-tab="garage"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6"/></svg>Garage</a>
+  <a href="#logbook" data-tab="logbook"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Logbook</a>
+  <a href="#voice" data-tab="voice" class="fab" aria-label="Speak an update"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span></a>
+  <a href="#due" data-tab="due"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Due</a>
+  <a href="#me" data-tab="me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</a>
+</nav>
+
+<!-- entry form -->
+<div class="scrim" id="scrim" hidden>
+  <form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="f-title">
+    <div class="hd"><h1 id="f-title" style="font-size:22px">Add entry</h1><button type="button" class="icon" id="f-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="fgrid">
+      <div class="fld w"><span>Receipt photos <span style="font-weight:500">(optional)</span></span><div class="rcs" id="f-rcs"></div><label class="btn o" for="f-file" id="f-addrc" tabindex="0" role="button">Add receipt photo</label><input id="f-file" type="file" accept="image/*" multiple hidden></div>
+      <label class="fld">Vehicle<select id="f-car" required></select></label>
+      <label class="fld">Type<select id="f-type" required></select></label>
+      <label class="fld">Date<input id="f-date" type="date" required></label>
+      <label class="fld">Mileage (km)<input id="f-km" type="number" inputmode="numeric" min="0" step="1"></label>
+      <label class="fld">Cost (RM)<input id="f-rm" type="number" inputmode="decimal" min="0" step="0.01"></label>
+      <label class="fld">Litres<input id="f-l" type="number" inputmode="decimal" min="0" step="0.01"></label>
+      <label class="fld">Workshop<input id="f-shop" type="text"></label>
+      <label class="fld">Invoice no.<input id="f-inv" type="text"></label>
+      <div class="fld w" id="f-donewrap"><span>Done at this visit <span style="font-weight:500">(updates the service schedule)</span></span><div class="chips wrap" id="f-done" role="group" aria-label="Items done at this visit"></div></div>
+      <label class="fld w">Next service due<input id="f-next" type="text" placeholder="e.g. 96,941 km or 17 Jun 2027"></label>
+      <label class="fld w">Notes<textarea id="f-notes"></textarea></label>
+    </div>
+    <p class="msg" id="f-msg" role="status"></p>
+    <div class="btns" style="margin-top:6px"><button class="btn" id="f-save" type="submit">Save</button><button class="btn o" type="button" id="f-cancel">Cancel</button><button class="btn o" type="button" id="f-del" style="color:var(--bad);margin-left:auto" hidden>Delete entry</button></div>
+  </form>
+</div>
+
+<!-- vehicle form -->
+<div class="scrim" id="vscrim" hidden>
+  <form class="sheet" id="vform" role="dialog" aria-modal="true" aria-labelledby="v-title">
+    <div class="hd"><h1 id="v-title" style="font-size:22px">Add vehicle</h1><button type="button" class="icon" id="v-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="fgrid">
+      <div class="fld w"><span>Photo</span><div class="phpick"><div class="phprev" id="v-phprev"><span>No photo</span></div><div class="btns"><label class="btn o" for="v-file">Choose photo</label><button class="btn o" type="button" id="v-phrm">Remove</button></div></div><input id="v-file" type="file" accept="image/*" hidden></div>
+      <label class="fld w">Make and model<input id="v-make" type="text" placeholder="e.g. Perodua Myvi" required></label>
+      <label class="fld">Year<input id="v-year" type="text" inputmode="numeric"></label>
+      <label class="fld">Reg no.<input id="v-reg" type="text"></label>
+      <label class="fld">Engine<input id="v-engine" type="text" placeholder="e.g. 1.5L"></label>
+      <label class="fld">Transmission<input id="v-trans" type="text" placeholder="Auto / Manual"></label>
+      <label class="fld w">Colour<input id="v-colour" type="text"></label>
+      <label class="fld">Belongs to<select id="v-rel"><option value="Me">Me</option><option value="Wife">My wife</option><option value="Husband">My husband</option><option value="Child">My child</option><option value="Other">Someone else</option><option value="">Not set</option></select></label>
+      <label class="fld">Their name (optional)<input id="v-oname" type="text" placeholder="e.g. Aisyah"></label>
+    </div>
+    <p class="msg" id="v-msg" role="status"></p>
+    <div class="btns" style="margin-top:6px"><button class="btn" id="v-save" type="submit">Add vehicle</button><button class="btn o" type="button" id="v-cancel">Cancel</button></div>
+    <div id="v-danger" class="danger" hidden>
+      <span class="t2">Sold it, or don’t want to see it? Hiding keeps all its history.</span>
+      <div class="btns"><button class="btn o" type="button" id="v-hide">Hide from garage</button><button class="btn o" type="button" id="v-delask" style="color:var(--bad)">Delete vehicle…</button></div>
+      <div id="v-del" hidden class="banner bad" style="margin:0">
+        <span>This deletes the vehicle, its photo and every record for it from this device. Type DELETE to confirm.</span>
+        <input id="v-confirm" type="text" autocomplete="off" aria-label="Type DELETE to confirm" style="width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-size:16px">
+        <button class="btn" type="button" id="v-delgo" style="background:var(--bad)">Delete for good</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- schedule editor -->
+<div class="scrim" id="sscrim" hidden>
+  <form class="sheet" id="sform" role="dialog" aria-modal="true" aria-labelledby="s-title">
+    <div class="hd"><h1 id="s-title" style="font-size:22px">Service schedule</h1><button type="button" class="icon" id="s-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="t2" style="margin:0 0 4px">Set how often each item is due, by km, months or both (whichever comes first). Check your owner’s manual.</p>
+    <div id="s-rows"></div>
+    <button class="btn o" type="button" id="s-add" style="margin-top:10px;width:100%">Add item</button>
+    <p class="msg" id="s-msg" role="status"></p>
+    <div class="btns" style="margin-top:6px"><button class="btn" type="submit">Save schedule</button><button class="btn o" type="button" id="s-cancel">Cancel</button><button class="btn o" type="button" id="s-reset" style="margin-left:auto">Use general schedule</button></div>
+  </form>
+</div>
+
+<!-- receipt viewer -->
+<div class="scrim rcview" id="rview" role="dialog" aria-modal="true" aria-label="Receipt photo" hidden><button type="button" class="btn o" id="rv-close">Close</button><div class="rcscroll"><img id="rv-img" alt="Receipt photo"></div></div>
+
+<input id="pfile" type="file" accept="image/*" hidden>
+<input id="rfile" type="file" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
